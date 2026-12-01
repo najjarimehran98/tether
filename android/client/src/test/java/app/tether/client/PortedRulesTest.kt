@@ -4,6 +4,7 @@ import app.tether.client.calls.HangUpGuard
 import app.tether.client.link.ClientLinkPolicy
 import app.tether.client.model.Call
 import app.tether.client.model.Search
+import app.tether.client.model.UnreadRule
 import app.tether.client.model.dialable
 import app.tether.core.Sms
 import app.tether.core.T
@@ -120,5 +121,30 @@ class PortedRulesTest {
         assertFalse(Search.matches("zz", listOf("Amy"), listOf("123")))
         assertEquals("+98900*#", dialable("+۹۸ (900) *#"))
         assertNull(Search.digits("abc").takeIf { it.isNotEmpty() })
+    }
+
+    // ------------------------------------------------------------------ UnreadRule (TetherCore UnreadRuleTests)
+
+    private fun sms(id: Long = 10, date: Long = 2_000, box: Int = 1, read: Boolean = false) =
+        Sms(id, 1, "+10000000001", "", date, box, read, null)
+
+    @Test fun anUnreadTextAfterLinkingCounts() {
+        assertTrue(UnreadRule.counts(sms(date = 2_000), seen = 0, since = 1_000))
+        assertTrue("at the link moment itself", UnreadRule.counts(sms(date = 1_000), seen = 0, since = 1_000))
+    }
+
+    @Test fun textsFromBeforeLinkingNeverCount() {
+        assertFalse(UnreadRule.counts(sms(date = 999), seen = 0, since = 1_000))
+    }
+
+    @Test fun readOutgoingAndAlreadySeenTextsNeverCount() {
+        assertFalse(UnreadRule.counts(sms(read = true), seen = 0, since = 1_000))
+        assertFalse(UnreadRule.counts(sms(box = 2), seen = 0, since = 1_000))
+        assertFalse(UnreadRule.counts(sms(id = 10), seen = 10, since = 1_000))
+        assertTrue(UnreadRule.counts(sms(id = 11), seen = 10, since = 1_000))
+    }
+
+    @Test fun noLinkMomentKeepsTodaysRule() {
+        assertTrue(UnreadRule.counts(sms(date = 1), seen = 0, since = null))
     }
 }

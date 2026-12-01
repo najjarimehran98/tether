@@ -41,6 +41,7 @@ phone is not connected it says so and **Show in Keypad** (or Cancel) leaves the 
 | Default calling app (iOS 18.2 or later): every phone number you tap opens Tether | Settings › Apps › Default Apps › Calling › choose Tether (shown under its display name) | Paid developer program only (`com.apple.developer.calling-app`); with a free account the app is not offered there |
 | The Phone app's Recents: Tether's calls are listed there as a SIM's calls are; tap one to call back through the Android phone | On by default; Link tab › Numbers in other apps › **Show calls in the Phone app** turns it off | Any |
 | Names in the Phone app, Siri and caller ID: the Android phone's contacts copied into a "Tether" group in the iPhone's Contacts and kept up to date (numbers already in your own contacts are left out; switching it off deletes exactly those copies) | Link tab › Numbers in other apps › **Copy contacts to this iPhone** (off by default; asks for Contacts access) | Any |
+| Your own names on texts and calls: the names saved in this iPhone's Contacts win over the Android phone's everywhere in the app, and Contacts gets an "iPhone" section beside "Android phone" (nothing is sent to the Android phone; Tether's own copies in the "Tether" group never count) | Link tab › Numbers in other apps › **Names from this iPhone's Contacts** (off by default; asks for Contacts access) | Any |
 | Shortcuts / Siri: "Call with Tether" | Nothing (the App Shortcut is built in). Siri asks for the number. In a shortcut, pass a number or any text containing one, e.g. *Receive text from Share Sheet → Call a Number*, to call a number selected in any app via Share | Any |
 | URL scheme: `tether://dial?number=%2B15550100` (also `tether:call?number=…`, `tether://dial/<number>`) | Use it from Shortcuts (Open URL) or a link; iOS asks "Open in …?" first | Any |
 
@@ -63,6 +64,9 @@ there is no way to put Tether in the button list of the Contacts app or to make 
 - **Read All in one tap**: while texts are unread, the top of the Messages list shows how many with a **Read All**
   button (iPhone), and Tether Client shows a **Read all** icon beside the search field. Both ask first, then mark every
   conversation read here, on the Android phone and on your other devices.
+- **What counts as unread**: only texts that arrived after this iPhone (or Tether Client) first got texts from the
+  Android phone. Texts the Android phone already held then, for example old ones never opened in its messaging app or
+  kept in its spam or archive folders, never count, and the Android phone's own store is left as it is.
 - **Touch and hold** a message (iPhone): *Select Text* chooses and copies part of it, *Forward* puts it into a new
   text, and *Select* picks several to delete, copy or forward together (deleting removes them from the Android phone
   too).

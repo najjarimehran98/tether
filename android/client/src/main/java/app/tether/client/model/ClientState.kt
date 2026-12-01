@@ -84,6 +84,8 @@ class ClientState(private val link: LinkPort, private val fx: Effects) {
     var smsSyncedUpTo: Long? = null; private set
     var outbox: List<OutboxItem> = emptyList(); private set
     var recentsSeenUpTo: Long? = null; private set
+    /** When this client first got texts from the paired Android phone (epoch ms): older texts never count as unread (UnreadRule). */
+    var unreadSince: Long? = null
 
     var net: JSONObject? = null; private set
     var netPending: String? = null; private set
@@ -115,10 +117,11 @@ class ClientState(private val link: LinkPort, private val fx: Effects) {
         get() = sms.groupBy { it.thread }.mapNotNull { (thread, msgs) ->
             val last = msgs.maxWithOrNull(compareBy({ it.date }, { it.id })) ?: return@mapNotNull null
             val seen = readUpTo[thread] ?: 0
-            Conversation(thread, last.addr, last, msgs.count { it.incoming && !it.read && it.id > seen })
+            Conversation(thread, last.addr, last, msgs.count { UnreadRule.counts(it, seen, unreadSince) })
         }.sortedByDescending { it.last.date }
 
-    val unreadTotal get() = conversations.sumOf { it.unread }
+    /** Texts from blocked numbers never count (the Messages list hides those conversations too). */
+    val unreadTotal get() = conversations.sumOf { if (isBlocked(it.address)) 0 else it.unread }
 
     fun messages(thread: Long) = sms.filter { it.thread == thread }.sortedWith(compareBy({ it.date }, { it.id }))
 
@@ -662,6 +665,8 @@ class ClientState(private val link: LinkPort, private val fx: Effects) {
 
     private fun merge(items: List<Sms>, notify: Boolean) {
         if (items.isEmpty()) return
+        // The first texts from this Android phone: only what arrives from now on counts as unread (UnreadRule).
+        if (unreadSince == null) unreadSince = fx.now()
         val arr = ArrayList(sms)
         if (smsIndex.size != arr.size) { smsIndex.clear(); arr.forEachIndexed { i, m -> smsIndex.putIfAbsent(m.id, i) } }
         val fresh = ArrayList<Sms>()
@@ -714,7 +719,7 @@ class ClientState(private val link: LinkPort, private val fx: Effects) {
     fun wipe() {
         resetPendingIds()
         sms = emptyList(); contacts = emptyList(); recents = emptyList(); contactsVersion = ""
-        readUpTo.clear(); starred.clear(); awaitingReport.clear(); deliveredIds.clear(); drafts.clear(); threadSim.clear(); status = null; lists = BlockLists(); scheduled = emptyList(); smsSyncedUpTo = null
+        readUpTo.clear(); starred.clear(); awaitingReport.clear(); deliveredIds.clear(); drafts.clear(); threadSim.clear(); status = null; lists = BlockLists(); scheduled = emptyList(); smsSyncedUpTo = null; unreadSince = null
         outbox = emptyList(); recentsSeenUpTo = null; net = null; pendingRead.clear(); pendingSms.clear(); smsIndex.clear()
         rebuildIndex(); persist()
     }
@@ -744,6 +749,7 @@ class ClientState(private val link: LinkPort, private val fx: Effects) {
         .apply {
             status?.let { put("status", it) }
             smsSyncedUpTo?.let { put("smsSyncedUpTo", it) }
+            unreadSince?.let { put("unreadSince", it) }
             recentsSeenUpTo?.let { put("recentsSeenUpTo", it) }
         }
 
@@ -762,6 +768,7 @@ class ClientState(private val link: LinkPort, private val fx: Effects) {
         lists = o.optJSONObject("lists")?.let(BlockLists::of) ?: BlockLists()
         scheduled = ScheduledText.list(o.optJSONArray("scheduled"))
         smsSyncedUpTo = o.optLongOrNull("smsSyncedUpTo")
+        unreadSince = o.optLongOrNull("unreadSince")
         recentsSeenUpTo = o.optLongOrNull("recentsSeenUpTo")
         outbox = o.optJSONArray("outbox").mapObjects { OutboxItem(it.optString("to"), it.optString("body"), it.optIntOrNull("sub"), it.optLong("placeholder")) }
         rebuildIndex()

@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+### Renewing a self-signed iPhone app
+
+- `tools/renew-ios-schedule.sh install` renews the app from your Mac by itself: every 3 hours launchd runs
+  `tools/reinstall-ios.sh --scheduled`, which does nothing until the signature has fewer than 6 days left, then renews
+  and reinstalls the app (data and pairing kept) the next time the iPhone is unlocked on the Mac's Wi-Fi. An iPhone
+  that is away is no error; the Mac notifies once a day at most, near expiry or after a failed renewal.
+- On a free Apple account the iPhone app reminds you at 09:00 on each of the last two days before the signature runs
+  out (local notifications; none for longer signatures).
+
+### Your iPhone's own contact names
+
+- **Names from this iPhone's Contacts** (Link › Numbers in other apps, off by default): texts, calls, Recents and
+  notifications show the name saved in the iPhone's Contacts instead of the Android phone's, and the Contacts tab lists
+  the iPhone's contacts in an "iPhone" section beside "Android phone" (Message and Call go through the Android phone).
+  Nothing is sent to the Android phone, and the copies "Copy contacts to this iPhone" makes never count as your own.
+  iPhone only: Tether Client runs on an Android phone with its own contacts.
+
+### Unread texts
+
+- Only texts that arrive after a client (iPhone or Tether Client) first got texts from the Android phone count as
+  unread. The Android phone's store can hold hundreds of old texts never opened in its messaging app (spam or archive
+  folders it keeps to itself); they made the unread count and the app badge useless. The Android store is not changed,
+  and Read All still marks everything read on both phones. Texts from blocked numbers no longer count either.
+
 ### Calls like a SIM's
 
 - Calls through Tether are listed in the iPhone Phone app's Recents by default, as a SIM's calls are (the switch in

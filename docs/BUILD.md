@@ -93,7 +93,22 @@ General › VPN & Device Management › your Apple account › Trust. iOS 16 and
 | Default calling app on iOS 18.2+ (`com.apple.developer.calling-app`, same build variant) | Not allowed: built without it | Yes |
 | Everything else | Same | Same |
 
-The Link tab shows how many days the current signature has left.
+The Link tab shows how many days the current signature has left, and on a free account the app reminds you at 09:00
+on each of the last two days.
+
+### Renew automatically from this Mac
+
+```bash
+tools/renew-ios-schedule.sh install   # every 3 hours while you are logged in (and now)
+tools/renew-ios-schedule.sh status    # whether it is set up, and the last runs
+tools/renew-ios-schedule.sh remove
+```
+
+It runs `tools/reinstall-ios.sh --scheduled` from launchd. Most runs stop at once: the signature still has 6 days or
+more. Once it has fewer, the next run with the iPhone unlocked on this Mac's Wi-Fi (or on the cable) renews and
+reinstalls the app, keeping its data and pairing. An iPhone that is away is not an error; the Mac shows one
+notification a day only when 1 day or less is left, or when a renewal fails. With several devices known to Xcode, set
+`TETHER_IOS_DEVICE` in `tools/local.env`. Nothing leaves this Mac apart from the usual signing request to Apple.
 
 ### Build without signing (to check that it compiles)
 

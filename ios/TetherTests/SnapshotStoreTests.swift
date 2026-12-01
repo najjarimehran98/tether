@@ -75,7 +75,7 @@ final class SnapshotStoreTests: XCTestCase {
     func testFullSnapshotSaveAndLoad() throws {
         XCTAssertEqual(Mirror(reflecting: Snapshot()).children.compactMap(\.label).sorted(),
                        ["contacts", "contactsVersion", "drafts", "lastStatus", "lists", "outbox", "readUpTo", "recents",
-                        "recentsSeenUpTo", "sms", "smsSyncedUpTo", "threadSim"], "a new saved field: add it to this test")
+                        "recentsSeenUpTo", "sms", "smsSyncedUpTo", "threadSim", "unreadSince"], "a new saved field: add it to this test")
         var s = Snapshot()
         s.sms = [sms(5, thread: 1, read: true, date: 1_763_800_000_000, body: "Hi *there* 123456", sub: 3),
                  sms(6, thread: 2, incoming: false, read: true, date: 1_763_800_060_000, body: "سلام", sub: nil),
@@ -98,6 +98,7 @@ final class SnapshotStoreTests: XCTestCase {
         s.smsSyncedUpTo = 6
         s.outbox = [OutboxItem(to: "+10000000004", body: "sending", sub: 2, placeholder: -1_763_800_120_000)]
         s.recentsSeenUpTo = 201
+        s.unreadSince = 1_763_799_000_000
 
         let url = tempDir().appendingPathComponent("tether-data.json")
         SnapshotStore(url: url).saveNow(s)
@@ -109,6 +110,7 @@ final class SnapshotStoreTests: XCTestCase {
         XCTAssertEqual(b.readUpTo, s.readUpTo)
         XCTAssertEqual(b.drafts, s.drafts)
         XCTAssertEqual(b.threadSim, s.threadSim)
+        XCTAssertEqual(b.unreadSince, 1_763_799_000_000)
         XCTAssertEqual(b.lastStatus, s.lastStatus)
         XCTAssertEqual(b.lists, s.lists)
         XCTAssertEqual(b.smsSyncedUpTo, 6)

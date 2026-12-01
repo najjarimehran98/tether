@@ -61,9 +61,14 @@ final class ContactsMirror {
     private(set) var status: String?
     var onStatus: (() -> Void)?
 
-    private static var file: URL {
+    nonisolated private static var file: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return dir.appendingPathComponent("contacts-mirror.json")
+    }
+    /// The iPhone identifiers of the copies this mirror made (left out of the iPhone's own names, IPhoneContacts).
+    nonisolated static func copyIdentifiers() -> Set<String> {
+        let s = (try? JSONDecoder().decode(State.self, from: Data(contentsOf: file))) ?? State()
+        return Set(s.entries.values.map(\.cn))
     }
     private static func load() -> State { (try? JSONDecoder().decode(State.self, from: Data(contentsOf: file))) ?? State() }
     private static func save(_ s: State) {

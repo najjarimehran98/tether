@@ -30,14 +30,17 @@
 		7F80F6F7B995A7132B55C48C /* ContactsMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08F9DE6DDF4803E0DBC2B344 /* ContactsMirror.swift */; };
 		7F9D8B9D78E0ED4BCFBF9DEA /* Reactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E803D30C4167643F5945FF0 /* Reactions.swift */; };
 		83B205328808D1436E1B8387 /* LinkJournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C567AA851BD82FCD74E3DFEA /* LinkJournalTests.swift */; };
+		87D1D5FC76E0FBBB7A48E594 /* IPhoneContactsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C189DB9CE60B09793F9648 /* IPhoneContactsTests.swift */; };
 		8DC705297C3FC4B035C0F1FC /* Compat.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FEECE0003BC61F76A0EAD2 /* Compat.swift */; };
 		916C565D48ECFEDC9E18052B /* ContactLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1D0F65D7009320B615590F /* ContactLabelTests.swift */; };
 		9A394F51878AC0F2FC796A3D /* LinkViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B780AAA1432D833E27C1DAB /* LinkViews.swift */; };
+		9B7E6DD57F212D30E61C9619 /* RenewalReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE8F063C100AE96ED917E78C /* RenewalReminder.swift */; };
 		A1D773B6963B7F5A201EF3DB /* PersianUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19FB8821122FBA2B1EC51CFE /* PersianUITests.swift */; };
 		A26056BAD9714CFC340C5C82 /* MessagesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 398B53E51D6A22E703147112 /* MessagesUITests.swift */; };
 		A5120646391E346F5BC0F6FF /* AppModelReceivedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E9230950F516251A08C469 /* AppModelReceivedTests.swift */; };
 		A6CC9975EFEB03431DC3A4AD /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27B65CC0FCBA237E0DB09A99 /* AppModel.swift */; };
 		B011000631392AE64D523A9D /* LinkUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92EB77C16B06AE36054EAA90 /* LinkUITests.swift */; };
+		B217A5F9A923E8AC5442386A /* RenewalReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DC532DC8E9848D359E7CBDC /* RenewalReminderTests.swift */; };
 		B2988294404E815D86E3571C /* ReactionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED513AF7B6843AB123F4342D /* ReactionsTests.swift */; };
 		B43EEAABA2CB60002C73B091 /* ContactImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FE3D2AA22B73C25167EC25 /* ContactImportView.swift */; };
 		B4879FC9C5BC506A1E4F9C42 /* ContactsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEBA0FBA6D4445BCBD2ED138 /* ContactsUITests.swift */; };
@@ -51,6 +54,7 @@
 		C576804291F0EE67B09C8D12 /* CallAudio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78614E20208D5CDF9156E4CC /* CallAudio.swift */; };
 		C8336A6FBBB7A8F6D9A61D16 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AD9B3C59F18C986266338486 /* Assets.xcassets */; };
 		C88E157636357DF6C84662CB /* CallIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7DDE2E11FA91B8017FCCFAF /* CallIntents.swift */; };
+		CD96B38A8E372DCDD86E3DA7 /* IPhoneContacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFE925F18CDF3E39ACBA39B5 /* IPhoneContacts.swift */; };
 		CDC5C5E97CB33E31B3A938AB /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B322450F8CAE816DA2C624CA /* TestSupport.swift */; };
 		D149521248EA972BE16E9637 /* CallScreenUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45231B116440607D24380490 /* CallScreenUITests.swift */; };
 		D72AB016847427FC1CDBCA98 /* PhoneViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8299BCD38C963DC339407E1 /* PhoneViews.swift */; };
@@ -116,9 +120,11 @@
 		6B6379D5B4B9860ABF135B01 /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		70520F13CE140B8A59570180 /* TetherCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TetherCore; path = TetherCore; sourceTree = SOURCE_ROOT; };
 		721E72C75E88643F5DF7F688 /* TetherTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TetherTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		74C189DB9CE60B09793F9648 /* IPhoneContactsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneContactsTests.swift; sourceTree = "<group>"; };
 		78614E20208D5CDF9156E4CC /* CallAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallAudio.swift; sourceTree = "<group>"; };
 		7942532E404000AAB8DBE9A8 /* ContactsMirrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsMirrorTests.swift; sourceTree = "<group>"; };
 		7956F9A3740E2EDCFCA47453 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7DC532DC8E9848D359E7CBDC /* RenewalReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalReminderTests.swift; sourceTree = "<group>"; };
 		7E080E7A804FAA834C5B422C /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		7E803D30C4167643F5945FF0 /* Reactions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reactions.swift; sourceTree = "<group>"; };
 		7FE0BA208B773FE02F880BB7 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -143,10 +149,12 @@
 		D07D9884FDEFAA158C1A7DF1 /* Tether.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Tether.entitlements; sourceTree = "<group>"; };
 		D46E06D3E4D69F34EAD0B768 /* CallSignallingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallSignallingTests.swift; sourceTree = "<group>"; };
 		D8299BCD38C963DC339407E1 /* PhoneViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneViews.swift; sourceTree = "<group>"; };
+		DE8F063C100AE96ED917E78C /* RenewalReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalReminder.swift; sourceTree = "<group>"; };
 		E35F2F4D12A4EAF7E4687F6A /* AppModelSendTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelSendTests.swift; sourceTree = "<group>"; };
 		E49921D93B25D04604D39D0B /* CallAudioRowsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallAudioRowsTests.swift; sourceTree = "<group>"; };
 		E4EB3B6C93FA845AAA2D6E18 /* Microphone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Microphone.swift; sourceTree = "<group>"; };
 		ED513AF7B6843AB123F4342D /* ReactionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReactionsTests.swift; sourceTree = "<group>"; };
+		EFE925F18CDF3E39ACBA39B5 /* IPhoneContacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPhoneContacts.swift; sourceTree = "<group>"; };
 		F5D29E8C8DEB93C464267273 /* RichTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RichTextTests.swift; sourceTree = "<group>"; };
 		FE2741A875314A0305E68074 /* MicrophoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MicrophoneTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -200,6 +208,7 @@
 				E4EB3B6C93FA845AAA2D6E18 /* Microphone.swift */,
 				7E080E7A804FAA834C5B422C /* Notifications.swift */,
 				5C3513B45590F501E37B0418 /* ProblemReportBuilder.swift */,
+				DE8F063C100AE96ED917E78C /* RenewalReminder.swift */,
 				888EDF1A791F4ABFC8A4EE65 /* Signing.swift */,
 				59E78B07440A9F776F7720DC /* TetherApp.swift */,
 			);
@@ -219,10 +228,12 @@
 				7942532E404000AAB8DBE9A8 /* ContactsMirrorTests.swift */,
 				81CED4113375A394DEACC546 /* DisplayTests.swift */,
 				3722EE0161E63C93D7E8603D /* ExtensionRouterTests.swift */,
+				74C189DB9CE60B09793F9648 /* IPhoneContactsTests.swift */,
 				C567AA851BD82FCD74E3DFEA /* LinkJournalTests.swift */,
 				FE2741A875314A0305E68074 /* MicrophoneTests.swift */,
 				924689C674C68B1836F02BDC /* ProblemReportBuilderTests.swift */,
 				ED513AF7B6843AB123F4342D /* ReactionsTests.swift */,
+				7DC532DC8E9848D359E7CBDC /* RenewalReminderTests.swift */,
 				F5D29E8C8DEB93C464267273 /* RichTextTests.swift */,
 				6854E54209D961EA1D57080D /* RouterTests.swift */,
 				44EB8871E1AD4DF58F2C4C14 /* SnapshotStoreTests.swift */,
@@ -317,6 +328,7 @@
 				C0FEECE0003BC61F76A0EAD2 /* Compat.swift */,
 				6AF685271250AFA99E5FE18D /* ContactImport.swift */,
 				08F9DE6DDF4803E0DBC2B344 /* ContactsMirror.swift */,
+				EFE925F18CDF3E39ACBA39B5 /* IPhoneContacts.swift */,
 				7E803D30C4167643F5945FF0 /* Reactions.swift */,
 				4A920AE3BA9401C358FAC0F3 /* Stores.swift */,
 			);
@@ -493,10 +505,12 @@
 				B9E625E78812C1BC86E1F1A5 /* ContactsMirrorTests.swift in Sources */,
 				F5F980AA00C9F35EA8DBD777 /* DisplayTests.swift in Sources */,
 				F96DDCAC7F2163E7969993A5 /* ExtensionRouterTests.swift in Sources */,
+				87D1D5FC76E0FBBB7A48E594 /* IPhoneContactsTests.swift in Sources */,
 				83B205328808D1436E1B8387 /* LinkJournalTests.swift in Sources */,
 				EBED63E7B47F9E8C559E4FE2 /* MicrophoneTests.swift in Sources */,
 				2C83F7858673A83AD6E5D26D /* ProblemReportBuilderTests.swift in Sources */,
 				B2988294404E815D86E3571C /* ReactionsTests.swift in Sources */,
+				B217A5F9A923E8AC5442386A /* RenewalReminderTests.swift in Sources */,
 				2C94799DA0E2840692CA676B /* RichTextTests.swift in Sources */,
 				BBA8E43F55388B4A3CC4527D /* RouterTests.swift in Sources */,
 				54D0515C0A7A58779C5E47F5 /* SnapshotStoreTests.swift in Sources */,
@@ -533,6 +547,7 @@
 				7F80F6F7B995A7132B55C48C /* ContactsMirror.swift in Sources */,
 				C22F6862E55A15AB8541D008 /* ContactsViews.swift in Sources */,
 				BF683EE7C0251D5E5FFFDA52 /* DemoData.swift in Sources */,
+				CD96B38A8E372DCDD86E3DA7 /* IPhoneContacts.swift in Sources */,
 				FAE810BB4A344D52557B9E5D /* InCallView.swift in Sources */,
 				9A394F51878AC0F2FC796A3D /* LinkViews.swift in Sources */,
 				BACD7C8A46DAF4950934C08E /* MessagesViews.swift in Sources */,
@@ -541,6 +556,7 @@
 				D72AB016847427FC1CDBCA98 /* PhoneViews.swift in Sources */,
 				01DEA472746C3234BEFC27D7 /* ProblemReportBuilder.swift in Sources */,
 				7F9D8B9D78E0ED4BCFBF9DEA /* Reactions.swift in Sources */,
+				9B7E6DD57F212D30E61C9619 /* RenewalReminder.swift in Sources */,
 				E6A8FCAC1B885D30583D39F2 /* RichText.swift in Sources */,
 				017D715AD23C03826CD36889 /* RootView.swift in Sources */,
 				E94D17DD6D42BF34C5B5A9AC /* Signing.swift in Sources */,

@@ -76,6 +76,9 @@ struct Snapshot: Codable {
     var outbox: [OutboxItem]?
     /// Newest call-log id seen in Recents (missed-call badge).
     var recentsSeenUpTo: Int64?
+    /// When this iPhone first got texts from the paired Android phone (epoch ms; nil in older files and before any
+    /// text): older texts never count as unread (UnreadRule).
+    var unreadSince: Int64?
 }
 
 struct OutboxItem: Codable { var to: String; var body: String; var sub: Int?; var placeholder: Int64 }

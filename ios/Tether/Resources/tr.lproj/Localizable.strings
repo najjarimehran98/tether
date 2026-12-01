@@ -322,3 +322,15 @@
 "Imported: %lld" = "İçe aktarılan: %lld";
 "Not saved: %lld" = "Kaydedilmeyen: %lld";
 "Importing %lld of %lld…" = "%lld / %lld içe aktarılıyor…";
+
+/* The iPhone's own contacts as a name source */
+"iPhone" = "iPhone";
+"Android phone" = "Android telefon";
+"On this iPhone" = "Bu iPhone'da";
+"Names from this iPhone's Contacts" = "Bu iPhone'un Kişiler'indeki adlar";
+"Allow Contacts for this app in the iPhone's Settings to use your own names." = "Kendi adlarınızı kullanmak için iPhone Ayarlar'ında bu uygulamaya Kişiler izni verin.";
+"Texts and calls show the names you saved on this iPhone instead of the Android phone's, and Contacts lists them too. Nothing is sent to the Android phone." = "Mesajlar ve aramalar, Android telefondaki adlar yerine bu iPhone'a kaydettiğiniz adları gösterir; Kişiler de onları listeler. Android telefona hiçbir şey gönderilmez.";
+
+/* Reminder before a free 7-day signature runs out */
+"Renew the app soon" = "Uygulamayı yakında yenileyin";
+"It stops opening in %lld day(s). Install it again from your Mac or your sideloading app; your data is kept." = "%lld gün içinde açılmaz olacak. Mac'inizden veya yan yükleme uygulamanızdan yeniden kurun; verileriniz korunur.";

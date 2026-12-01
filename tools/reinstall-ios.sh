@@ -3,6 +3,9 @@
 # 7 days: run this again before it runs out (the app's data and pairing are kept).
 #   tools/reinstall-ios.sh            build and install; renew the signing profile when it has < 6 days left
 #   tools/reinstall-ios.sh --force    renew the signing profile now
+#   tools/reinstall-ios.sh --scheduled  quiet run for tools/renew-ios-schedule.sh: nothing to do until the profile is
+#                                       near expiry, an iPhone that is not around is no failure, at most one Mac
+#                                       notification a day
 # Needs: Xcode signed in to your Apple account (Xcode › Settings › Accounts), ios/Config/Local.xcconfig with your
 # team and bundle id (docs/BUILD.md), the device unlocked and connected (cable, or the same Wi-Fi once paired in
 # Xcode). With several devices connected, set TETHER_IOS_DEVICE in tools/local.env or pick one when asked.
@@ -20,7 +23,14 @@ mkdir -p "${STAMP:h}" "${LOG:h}"
 
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; [[ -t 1 ]] && print -r -- "$*"; return 0; }
 notify() { osascript -e "display notification \"$2\" with title \"Tether reinstall\" subtitle \"$1\"" >/dev/null 2>&1; }
-fail() { log "FAILED: $1"; notify "Not reinstalled" "$1"; exit 1; }
+NOTIFIED="$HOME/Library/Application Support/tether-reinstall.notified"
+# Scheduled runs come every few hours: one Mac notification a day at most.
+notify_daily() {
+  local last=0; [[ -f "$NOTIFIED" ]] && last=$(<"$NOTIFIED")
+  (( $(date +%s) - last < 86400 )) && return 0
+  date +%s > "$NOTIFIED"; notify "$1" "$2"
+}
+fail() { log "FAILED: $1"; if (( scheduled )); then notify_daily "Not reinstalled" "$1"; else notify "Not reinstalled" "$1"; fi; exit 1; }
 
 # Days until the given .mobileprovision expires (negative when expired, -999 when unreadable).
 days_left() {
@@ -30,10 +40,39 @@ days_left() {
   print -- $(( (epoch - $(date +%s)) / 86400 ))
 }
 
-force=0; [[ "$1" == "--force" ]] && force=1
-log "---- run start (force=$force)"
+force=0; scheduled=0
+for a in "$@"; do case $a in --force) force=1 ;; --scheduled) scheduled=1 ;; esac; done
+log "---- run start (force=$force scheduled=$scheduled)"
 [[ -f "$ROOT/ios/Config/Local.xcconfig" ]] || fail "ios/Config/Local.xcconfig is missing: copy Local.xcconfig.example and set your team and bundle id."
 command -v xcodegen >/dev/null && (cd "$ROOT/ios" && xcodegen generate -q >/dev/null 2>&1)
+
+# This app's bundle id and the days its newest signing profile has left (the last build's, else the newest saved one).
+bundle_id() {
+  (cd "$ROOT/ios" && xcodebuild -project Tether.xcodeproj -scheme Tether -configuration Debug -showBuildSettings 2>/dev/null \
+    | awk -F' = ' '/ PRODUCT_BUNDLE_IDENTIFIER = / { print $2; exit }')
+}
+profile_left() {
+  local b=$1 l=-999 d p appid
+  [[ -f "$APP/embedded.mobileprovision" ]] && { print -- $(days_left "$APP/embedded.mobileprovision"); return; }
+  for p in "$PROFILES"/*.mobileprovision(N); do
+    appid=$(security cms -D -i "$p" 2>/dev/null | plutil -extract Entitlements.application-identifier raw - 2>/dev/null)
+    [[ -n "$b" && "$appid" == *".$b" ]] || continue
+    d=$(days_left "$p"); (( d > l )) && l=$d
+  done
+  print -- $l
+}
+
+# Scheduled: most runs end here, without a build or an iPhone.
+if (( scheduled && !force )); then
+  early_left=$(profile_left "$(bundle_id)")
+  if (( early_left >= RENEW_WHEN_DAYS_LEFT )); then log "scheduled: $early_left day(s) left, nothing to do"; exit 0; fi
+fi
+# An iPhone that is not around during a scheduled run is no failure: only near expiry is the owner told (once a day).
+absent() {
+  log "scheduled: $1 (${early_left:-?} day(s) left)"
+  (( ${early_left:--999} <= 1 )) && notify_daily "iPhone app expires soon" "Connect the iPhone to this Mac's Wi-Fi and unlock it to renew."
+  exit 0
+}
 
 # 1. The device: TETHER_IOS_DEVICE, else the only iPhone / iPad devicectl knows, else ask.
 DEVICE=$TETHER_IOS_DEVICE
@@ -48,7 +87,7 @@ if [[ -z "$DEVICE" ]]; then
   done
   rm -f "$json"
   if (( ${#ids} == 1 )); then DEVICE=$ids[1]
-  elif (( ${#ids} == 0 )); then fail "No iPhone or iPad found. Connect it with a cable, unlock it and trust this Mac."
+  elif (( ${#ids} == 0 )); then (( scheduled )) && absent "no iPhone known to this Mac"; fail "No iPhone or iPad found. Connect it with a cable, unlock it and trust this Mac."
   elif [[ -t 0 ]]; then
     for (( i = 1; i <= ${#ids}; i++ )); do print -r -- "  $i) ${names[$i]}  (${ids[$i]})"; done
     read "pick?Which device? " ; DEVICE=$ids[$pick]
@@ -58,14 +97,18 @@ if [[ -z "$DEVICE" ]]; then
 fi
 
 state=""
-for try in {1..18}; do
+tries=18; (( scheduled )) && tries=1
+for (( try = 1; try <= tries; try++ )); do
   xcrun devicectl device info details --device "$DEVICE" --timeout 20 >/dev/null 2>&1
   state=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE")
   [[ -n "$state" && "$state" != *"unavailable"* ]] && break
   (( try == 1 )) && [[ -t 1 ]] && print -r -- "Waiting for the device (unlock it; over Wi-Fi it must be on the same network as this Mac)…"
   sleep 5
 done
-[[ -n "$state" && "$state" != *"unavailable"* ]] || fail "Device not reachable after 90 s. Unlock it and connect it with a cable or to the same Wi-Fi."
+if [[ -z "$state" || "$state" == *"unavailable"* ]]; then
+  (( scheduled )) && absent "the iPhone is not reachable"
+  fail "Device not reachable after 90 s. Unlock it and connect it with a cable or to the same Wi-Fi."
+fi
 log "device reachable"
 
 # 2. Renew this app's signing profile before it runs out: with its local copy gone, Xcode fetches a fresh one.

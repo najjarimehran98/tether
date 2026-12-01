@@ -84,7 +84,9 @@ account is involved, and the project never sees your Apple ID. A free Apple ID i
 implies, whichever tool you use:
 
 - The app must be **refreshed every 7 days** (the tool re-signs it). If you miss it the app stops opening until you
-  refresh; your texts, settings and pairing stay.
+  refresh; your texts, settings and pairing stay. The app reminds you on its last two days. If you build it yourself on
+  a Mac, the Mac can renew it automatically whenever the iPhone is on its Wi-Fi
+  ([BUILD.md › Renew automatically from this Mac](BUILD.md#renew-automatically-from-this-mac)).
 - At most **3 sideloaded apps** at a time per free Apple ID (SideStore itself counts as one), and 10 new app ids per
   week.
 - Turn on **Developer Mode** once: Settings › Privacy & Security › Developer Mode (iOS 16+), restart.

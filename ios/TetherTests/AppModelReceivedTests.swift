@@ -27,6 +27,17 @@ final class AppModelReceivedTests: XCTestCase {
         XCTAssertEqual(m.messages(thread: 1).map(\.id), [1, 2])
     }
 
+    /// Texts already on the Android phone when this iPhone first gets texts never count as unread; later ones do.
+    func testTextsFromBeforeTheFirstLinkNeverCountAsUnread() {
+        m.resetForTests(Snapshot())
+        feed(m, wire(MsgType.smsBatch, SmsBatchW(items: [sms(1, thread: 1, date: 1000), sms(2, thread: 2, date: 2000)], more: false)))
+        XCTAssertEqual(m.unreadTotal, 0)
+        XCTAssertNotNil(m.data.unreadSince)
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        feed(m, wire(MsgType.smsNew, SmsNewW(item: sms(3, thread: 1, date: now + 1000))))
+        XCTAssertEqual(m.unreadTotal, 1)
+    }
+
     /// Read All clears every conversation's unread texts, also while the link is down.
     func testMarkAllRead() {
         feed(m, wire(MsgType.smsBatch, SmsBatchW(items: [sms(1, thread: 1), sms(2, thread: 2), sms(3, thread: 2),

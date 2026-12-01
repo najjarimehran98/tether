@@ -283,7 +283,8 @@ class TestClient(val phone: FakePhone, val key: KeyPair = P256.generate(), val f
         override val isConnected get() = session?.isUp == true
         override fun send(t: String, b: JSONObject, expectReply: Boolean) = session?.send(t, b, expectReply) ?: 0
     }
-    val state = ClientState(port, fx)
+    /** Linked since the epoch: every test text counts by the unread rule (UnreadRule has its own tests). */
+    val state = ClientState(port, fx).apply { unreadSince = 0L }
     val sink = RecordingSink()
     val audio = RecordingAudio()
     var clock = 0L

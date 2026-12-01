@@ -620,6 +620,7 @@ struct PhoneLinksSection: View {
     @Environment(\.appModel) private var model
     @AppStorage(CallController.phoneRecentsKey) private var inPhoneRecents = true   // CallController.callsInPhoneRecents
     @AppStorage(ContactsMirror.enabledKey) private var mirror = false
+    @AppStorage(IPhoneContacts.enabledKey) private var iphoneNames = false
 
     var body: some View { WithPerceptionTracking { bodyContent } }
 
@@ -639,6 +640,15 @@ struct PhoneLinksSection: View {
             if mirror, let s = model.contactsMirrorStatus {
                 Text(s).font(.footnote).foregroundStyle(.secondary)
             }
+            Toggle(isOn: Binding(get: { iphoneNames }, set: { on in
+                iphoneNames = on
+                Task { await IPhoneContacts.shared.setEnabled(on) }
+            })) { Label("Names from this iPhone's Contacts", systemImage: "person.text.rectangle") }
+                .accessibilityIdentifier("link.iphoneNames")
+            Text(iphoneNames && !IPhoneContacts.authorized
+                 ? "Allow Contacts for this app in the iPhone's Settings to use your own names."
+                 : "Texts and calls show the names you saved on this iPhone instead of the Android phone's, and Contacts lists them too. Nothing is sent to the Android phone.")
+                .font(.footnote).foregroundStyle(.secondary)
         } header: {
             Text("Numbers in other apps")
         } footer: {

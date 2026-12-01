@@ -202,12 +202,13 @@ final class AppModel {
         return byThread.compactMap { thread, msgs in
             guard let last = msgs.max(by: { $0.date < $1.date }) else { return nil }
             let seen = data.readUpTo[thread] ?? 0
-            let unread = msgs.filter { $0.incoming && !$0.read && $0.id > seen }.count
+            let unread = msgs.filter { UnreadRule.counts($0, seen: seen, since: data.unreadSince) }.count
             return Conversation(thread: thread, address: last.addr, last: last, unread: unread)
         }.sorted { $0.last.date > $1.last.date }
     }
 
-    var unreadTotal: Int { conversations.reduce(0) { $0 + $1.unread } }
+    /// Texts from blocked numbers never count (the Messages list hides those conversations too).
+    var unreadTotal: Int { conversations.reduce(0) { $0 + (isBlocked($1.address) ? 0 : $1.unread) } }
 
     func messages(thread: Int64) -> [Sms] {
         data.sms.filter { $0.thread == thread }.sorted { ($0.date, $0.id) < ($1.date, $1.id) }
@@ -218,7 +219,18 @@ final class AppModel {
         return data.sms.last(where: { PhoneNumber.matchKey($0.addr) == key })?.thread
     }
 
-    func name(for number: String) -> String? { nameIndex[PhoneNumber.matchKey(number)] }
+    func name(for number: String) -> String? {
+        ContactNames.pick(PhoneNumber.matchKey(number), iphone: iphoneNameIndex, android: nameIndex)
+    }
+
+    /// The iPhone's own contacts (IPhoneContacts, off by default) and their names by match key: they win over the
+    /// Android phone's names everywhere a number is shown.
+    private(set) var iphoneContacts: [ImportContact] = []
+    private(set) var iphoneNameIndex: [String: String] = [:]
+    func setIPhoneContacts(_ list: [ImportContact], excluding: Set<String>) {
+        iphoneContacts = list.filter { !excluding.contains($0.id) && !$0.name.trimmingCharacters(in: .whitespaces).isEmpty && !$0.phones.isEmpty }
+        iphoneNameIndex = IPhoneContacts.index(iphoneContacts, excluding: [])
+    }
     func photo(for number: String) -> String? { photoIndex[PhoneNumber.matchKey(number)] }
     /// A contact's name, else the number in a left-to-right isolate (so "+98…" keeps its plus sign in Persian layout).
     func displayName(_ number: String) -> String { name(for: number) ?? (number.isEmpty ? String(localized: "Unknown") : "\u{2066}\(formatted(number))\u{2069}") }
@@ -406,7 +418,8 @@ final class AppModel {
     func persistNow() { if !AppModel.demoMode && !AppModel.runningTests { store.saveNow(data) } }
 
     /// Unit tests only: start from the given snapshot with no sync in progress.
-    func resetForTests(_ snapshot: Snapshot = Snapshot()) {
+    /// Tests count every text by default (`unreadSince` 0: linked since the epoch); the link-moment rule has its own test.
+    func resetForTests(_ snapshot: Snapshot = Snapshot(unreadSince: 0)) {
         precondition(AppModel.runningTests)
         if linkState.isConnected { linkChanged(.searching) }
         linkState = .unpaired; sentForTests = nil; pendingRead = [:]
@@ -982,6 +995,8 @@ final class AppModel {
 
     private func merge(sms: [Sms], notify: Bool) {
         guard !sms.isEmpty else { return }
+        // The first texts from this Android phone: only what arrives from now on counts as unread (UnreadRule).
+        if data.unreadSince == nil { data.unreadSince = Int64(Date().timeIntervalSince1970 * 1000) }
         var arr = data.sms
         if smsIndex.count != arr.count { smsIndex = Dictionary(arr.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a }) }
         var fresh: [Sms] = []

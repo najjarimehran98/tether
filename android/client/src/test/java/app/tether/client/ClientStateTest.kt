@@ -32,7 +32,7 @@ class ClientStateTest {
 
     private val link = FakeLink()
     private val fx = TestEffects()
-    private val s = ClientState(link, fx)
+    private val s = ClientState(link, fx).apply { unreadSince = 0L }   // every test text counts (UnreadRule has its own tests)
     private val now get() = fx.clock
 
     private fun sms(id: Long, thread: Long = 7, addr: String = "+10000000001", body: String = "b$id", date: Long = now - 1000,
@@ -556,5 +556,19 @@ class ClientStateTest {
         assertTrue(rx(T.PING))
         rx(T.ERROR, JSONObject().put("msg", "bad"))
         assertEquals(Problem(Problem.OTHER, "bad"), s.problem)
+    }
+
+    /** Texts already on the Android phone when this client first gets texts never count as unread; later ones do. */
+    @Test fun textsFromBeforeTheFirstLinkNeverCountAsUnread() {
+        val fresh = ClientState(FakeLink(), TestEffects().apply { clock = 10_000L })
+        fresh.received(T.SMS_BATCH, JSONObject().put("items", org.json.JSONArray()
+            .put(Sms(1, 1, "+10000000001", "a", 1_000, 1, false, null).json())
+            .put(Sms(2, 2, "+10000000002", "b", 2_000, 1, false, null).json())).put("more", false), null)
+        assertEquals(0, fresh.unreadTotal)
+        assertEquals(10_000L, fresh.unreadSince)
+        fresh.received(T.SMS_NEW, JSONObject().put("item", Sms(3, 1, "+10000000001", "c", 11_000, 1, false, null).json()), null)
+        assertEquals(1, fresh.unreadTotal)
+        val copy = ClientState(FakeLink(), TestEffects()).apply { load(JSONObject(fresh.toJson().toString())) }
+        assertEquals("kept across restarts", 10_000L, copy.unreadSince)
     }
 }

@@ -19,7 +19,23 @@ struct ContactsView: View {
                         ForEach(model.favourites) { c in FavouriteRow(contact: c) }
                     }
                 }
-                Section(search.isEmpty && !model.favourites.isEmpty ? "All Contacts" : "") {
+                // The iPhone's own contacts (Link › Numbers in other apps), in a section of their own.
+                if !iphoneFiltered.isEmpty {
+                    Section("iPhone") {
+                        ForEach(iphoneFiltered) { c in
+                            NavigationLink {
+                                IPhoneContactDetailView(contact: c)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Avatar(name: c.name, photo: nil, size: 36)
+                                    Text(c.name)
+                                }
+                            }
+                            .accessibilityIdentifier("iphoneContact.\(c.id)")
+                        }
+                    }
+                }
+                Section(!model.iphoneContacts.isEmpty ? "Android phone" : search.isEmpty && !model.favourites.isEmpty ? "All Contacts" : "") {
                     ForEach(filtered) { c in
                         NavigationLink {
                             ContactDetailView(contact: c)
@@ -37,7 +53,7 @@ struct ContactsView: View {
             .listStyle(.plain)
             .accessibilityIdentifier("contacts.list")
             .overlay {
-                if model.data.contacts.isEmpty { EmptyStateView("No contacts", systemImage: "person.crop.circle") }
+                if model.data.contacts.isEmpty && model.iphoneContacts.isEmpty { EmptyStateView("No contacts", systemImage: "person.crop.circle") }
             }
             .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search contacts"))
             .scrollDismissesKeyboard(.immediately)
@@ -66,6 +82,58 @@ struct ContactsView: View {
         return model.data.contacts.filter { c in
             SearchText.matches(search, names: [c.name] + c.emails, numbers: c.phones.map(\.n))
         }
+    }
+
+    private var iphoneFiltered: [ImportContact] {
+        guard !search.isEmpty else { return model.iphoneContacts }
+        return model.iphoneContacts.filter { c in SearchText.matches(search, names: [c.name] + c.emails, numbers: c.phones.map(\.n)) }
+    }
+}
+
+/// A contact from this iPhone's own Contacts: its numbers, to text or call through the Android phone. Read only: editing,
+/// starring and deleting act on the Android phone's contacts, so they live in Contacts on this iPhone.
+struct IPhoneContactDetailView: View {
+    @Environment(\.appModel) private var model
+    let contact: ImportContact
+
+    var body: some View { WithPerceptionTracking { bodyContent } }
+
+    @ViewBuilder private var bodyContent: some View {
+        List {
+            Section {
+                VStack(spacing: 10) {
+                    Avatar(name: contact.name, photo: nil, size: 96)
+                    Text(contact.name).font(.title2.weight(.semibold))
+                    Text("On this iPhone").font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                ForEach(contact.phones, id: \.self) { p in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Group {
+                                if let label = p.label, !label.trimmingCharacters(in: .whitespaces).isEmpty { Text(verbatim: label) }
+                                else { Text(LocalizedStringKey(p.type.capitalized)) }
+                            }
+                            .font(.caption).foregroundStyle(.secondary)
+                            Text(model.formatted(p.n)).environment(\.layoutDirection, .leftToRight)
+                        }
+                        Spacer()
+                        Button { openThread(p.n) } label: { Image(systemName: "message.fill").accessibilityLabel(Text("Message")) }.buttonStyle(.borderless)
+                        Button { model.dial(p.n, sub: model.preferredSim(for: p.n)) } label: { Image(systemName: "phone.fill").accessibilityLabel(Text("Call")) }
+                            .buttonStyle(.borderless).padding(.leading, 12)
+                    }
+                }
+            }
+        }
+        .accessibilityIdentifier("iphoneContact.detail")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func openThread(_ number: String) {
+        if let t = model.thread(for: number) { Router.shared.open(thread: t) } else { Router.shared.compose(to: number) }
     }
 }
 

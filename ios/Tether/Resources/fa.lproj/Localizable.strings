@@ -353,3 +353,15 @@
 "Imported: %lld" = "واردشده: %lld";
 "Not saved: %lld" = "ذخیره‌نشده: %lld";
 "Importing %lld of %lld…" = "در حال وارد کردن %lld از %lld…";
+
+/* The iPhone's own contacts as a name source */
+"iPhone" = "آیفون";
+"Android phone" = "گوشی اندروید";
+"On this iPhone" = "روی این آیفون";
+"Names from this iPhone's Contacts" = "نام‌ها از مخاطبین این آیفون";
+"Allow Contacts for this app in the iPhone's Settings to use your own names." = "برای استفاده از نام‌های خودتان، در تنظیمات آیفون اجازهٔ دسترسی به مخاطبین را به این برنامه بدهید.";
+"Texts and calls show the names you saved on this iPhone instead of the Android phone's, and Contacts lists them too. Nothing is sent to the Android phone." = "پیامک‌ها و تماس‌ها نامی را نشان می‌دهند که روی این آیفون ذخیره کرده‌اید، نه نام گوشی اندروید، و مخاطبین هم آن‌ها را فهرست می‌کند. چیزی به گوشی اندروید فرستاده نمی‌شود.";
+
+/* Reminder before a free 7-day signature runs out */
+"Renew the app soon" = "برنامه را به‌زودی تمدید کنید";
+"It stops opening in %lld day(s). Install it again from your Mac or your sideloading app; your data is kept." = "تا %lld روز دیگر باز نمی‌شود. آن را دوباره از مک یا برنامهٔ نصب جانبی‌تان نصب کنید؛ اطلاعات شما حفظ می‌شود.";
